@@ -246,28 +246,32 @@ export default class SearchLightExt extends Extension {
       if (this._indicator.get_parent()) {
         this._indicator.get_parent().remove_child(this._indicator);
       }
-      this._indicator = null;
+      this._indicator.destroy();
     }
+    this._indicator = null;
 
-    this._style.unloadAll();
+    if (this._style) {
+      this._style.unloadAll();
+    }
     this._style = null;
 
     this._settingsKeys.disconnectSettings();
     this._settings = null;
 
-    this._desktopSettings.disconnectObject();
+    if (this._desktopSettings) {
+      this._desktopSettings.disconnectObject(this);
+    }
     this._desktopSettings = null;
 
     if (this.accel) {
       this.accel.disable();
-      delete this.accel;
-      this.accel = null;
     }
+    this.accel = null;
+
     if (this.accel2) {
       this.accel2.disable();
-      delete this.accel2;
-      this.accel2 = null;
     }
+    this.accel2 = null;
 
     this._removeProviders();
     this._providers = null;
@@ -276,11 +280,30 @@ export default class SearchLightExt extends Extension {
       if (this._background.get_parent()) {
         this._background.get_parent().remove_child(this._background);
       }
-      this._background = null;
+      this._background.destroy();
     }
+    this._background = null;
 
-    Main.layoutManager.removeChrome(this.mainContainer);
+    if (this.container) {
+      if (this.container.get_parent()) {
+        this.container.get_parent().remove_child(this.container);
+      }
+      this.container.destroy();
+    }
+    this.container = null;
+
+    if (this.mainContainer) {
+      Main.layoutManager.removeChrome(this.mainContainer);
+      this.mainContainer.destroy();
+    }
     this.mainContainer = null;
+
+    Main.overview.disconnectObject(this);
+    Shell.AppSystem.get_default().disconnectObject(this);
+    global.display.disconnectObject(this);
+    if (Main.overview.searchLight === this) {
+      Main.overview.searchLight = null;
+    }
   }
 
   _createIndicator() {
@@ -437,8 +460,8 @@ export default class SearchLightExt extends Extension {
         this.mainContainer.opacity = 0;
         this.mainContainer.scale_x = 0.9;
         this.mainContainer.scale_y = 0.9;
-        this.mainContainer.translation_x = (this.width * 0.1) / 2;
-        this.mainContainer.translation_y = (this.height * 0.1) / 2;
+        this.mainContainer.translation_x = ((this.width || 0) * 0.1) / 2;
+        this.mainContainer.translation_y = ((this.height || 0) * 0.1) / 2;
         this.mainContainer.ease({
           opacity: 255,
           scale_x: 1.0,
@@ -469,8 +492,8 @@ export default class SearchLightExt extends Extension {
         opacity: 0,
         scale_x: 0.9,
         scale_y: 0.9,
-        translation_x: (this.width * 0.1) / 2,
-        translation_y: (this.height * 0.1) / 2,
+        translation_x: ((this.width || 0) * 0.1) / 2,
+        translation_y: ((this.height || 0) * 0.1) / 2,
         duration: this._animationSpeed,
         mode: Clutter.AnimationMode.EASE_OUT,
         onComplete: () => {

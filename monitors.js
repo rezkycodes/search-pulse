@@ -53,7 +53,7 @@ export const MonitorsConfig = GObject.registerClass(
     _updateResources() {
       this._monitorsConfigProxy.GetCurrentStateRemote((resources, err) => {
         if (err) {
-          logError(err);
+          console.error(err);
           return;
         }
 

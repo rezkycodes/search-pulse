@@ -214,13 +214,13 @@ export const Timer = class {
 
   dumpSubscribers() {
     if (this._name) {
-      print('--------');
-      print(this._name);
+      console.log('--------');
+      console.log(this._name);
     }
     this._subscribers.forEach((s) => {
-      print('--------');
+      console.log('--------');
       Object.keys(s).forEach((k) => {
-        print(`${k}: ${s[k]}`);
+        console.log(`${k}: ${s[k]}`);
       });
     });
   }

@@ -1,4 +1,3 @@
-import Gdk from 'gi://Gdk';
 import GLib from 'gi://GLib';
 
 export let PrefKeys = class {
@@ -138,14 +137,19 @@ export let PrefKeys = class {
           key.value = settings.get_value(name).deepUnpack();
           try {
             if (key.object) {
-              key.object.set_rgba(
-                new Gdk.RGBA({
-                  red: key.value[0],
-                  green: key.value[1],
-                  blue: key.value[2],
-                  alpha: key.value[3],
-                })
-              );
+              import('gi://Gdk').then((module) => {
+                const Gdk = module.default;
+                key.object.set_rgba(
+                  new Gdk.RGBA({
+                    red: key.value[0],
+                    green: key.value[1],
+                    blue: key.value[2],
+                    alpha: key.value[3],
+                  })
+                );
+              }).catch(err => {
+                console.error(err);
+              });
             }
           } catch (err) {
             //
@@ -206,10 +210,27 @@ export let PrefKeys = class {
   }
 
   disconnectSettings() {
-    this._settingsListeners.forEach((id) => {
-      this._settings.disconnect(id);
-    });
-    this._settingsListeners = [];
+    if (this._settingsListeners) {
+      this._settingsListeners.forEach((id) => {
+        this._settings.disconnect(id);
+      });
+      this._settingsListeners = [];
+    }
+  }
+
+  disconnectBuilder() {
+    if (this._builderListeners) {
+      this._builderListeners.forEach(({ source, signal_id }) => {
+        if (source && signal_id) {
+          try {
+            source.disconnect(signal_id);
+          } catch (err) {
+            // ignore if already finalized
+          }
+        }
+      });
+      this._builderListeners = [];
+    }
   }
 
   connectBuilder(builder) {

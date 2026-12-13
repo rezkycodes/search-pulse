@@ -15,20 +15,16 @@ const genParam = (type, name, ...dflt) =>
 
 const _ = (t) => t;
 
-export let ShortcutSettingWidget = class extends Gtk.Button {
-  static {
-    GObject.registerClass(
-      {
-        Properties: {
-          shortcut: genParam('string', 'shortcut', ''),
-        },
-        Signals: {
-          changed: { param_types: [GObject.TYPE_STRING] },
-        },
-      },
-      this
-    );
-  }
+export let ShortcutSettingWidget = GObject.registerClass(
+  {
+    Properties: {
+      shortcut: genParam('string', 'shortcut', ''),
+    },
+    Signals: {
+      changed: { param_types: [GObject.TYPE_STRING] },
+    },
+  },
+  class ShortcutSettingWidget extends Gtk.Button {
 
   constructor(content, settings, key, window) {
     super({ valign: Gtk.Align.CENTER, has_frame: false });
@@ -171,4 +167,4 @@ export let ShortcutSettingWidget = class extends Gtk.Button {
       (keyval === Gdk.KEY_Tab && mask !== 0)
     );
   }
-};
+});

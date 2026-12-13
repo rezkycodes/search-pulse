@@ -137,14 +137,5 @@ export const TintEffect = GObject.registerClass(
     update_enabled() {
       this.set_enabled(this.blend > 0 && this._static);
     }
-
-    vfunc_paint_target(paint_node = null, paint_context = null) {
-      this.set_uniform_value('tex', 0);
-
-      if (paint_node && paint_context)
-        super.vfunc_paint_target(paint_node, paint_context);
-      else if (paint_node) super.vfunc_paint_target(paint_node);
-      else super.vfunc_paint_target();
-    }
   }
 );

@@ -45,7 +45,7 @@ export default class Preferences extends ExtensionPreferences {
     for (let i = 0; i < l; i++) {
       s += ' ';
     }
-    print(`${s}${n.get_name()}`);
+    console.log(`${s}${n.get_name()}`);
     let c = n.get_first_child();
     while (c) {
       this.dump(c, l + 1);
@@ -80,6 +80,10 @@ export default class Preferences extends ExtensionPreferences {
       {
         name: 'open-readme',
         link: 'https://github.com/rezkycodes/search-pulse',
+      },
+      {
+        name: 'open-buy-coffee',
+        link: 'https://buymeacoffee.com/rezkycodes',
       },
       {
         name: 'open-license',
@@ -125,8 +129,21 @@ export default class Preferences extends ExtensionPreferences {
     this.addButtonEvents(window, builder, settings);
     this.addMenu(window, builder);
 
-    this._monitorsConfig = new MonitorsConfig();
-    this._monitorsConfig.connect('updated', () => this.updateMonitors());
+    const monitorsConfig = new MonitorsConfig();
+
+    const updateMonitors = () => {
+      let monitors = monitorsConfig.monitors;
+      let count = monitors.length;
+      let list = new Gtk.StringList();
+      list.append('Primary Monitor');
+      for (let i = 0; i < count; i++) {
+        let m = monitors[i];
+        list.append(m.displayName);
+      }
+      builder.get_object('preferred-monitor').set_model(list);
+    };
+
+    const monitorsConfigId = monitorsConfig.connect('updated', () => updateMonitors());
 
     // shortcuts widget
     {
@@ -155,19 +172,12 @@ export default class Preferences extends ExtensionPreferences {
       );
     }
 
-    this._builder = builder;
-    this.updateMonitors();
-  }
+    updateMonitors();
 
-  updateMonitors() {
-    let monitors = this._monitorsConfig.monitors;
-    let count = monitors.length;
-    let list = new Gtk.StringList();
-    list.append('Primary Monitor');
-    for (let i = 0; i < count; i++) {
-      let m = monitors[i];
-      list.append(m.displayName);
-    }
-    this._builder.get_object('preferred-monitor').set_model(list);
+    window.connect('close-request', () => {
+      monitorsConfig.disconnect(monitorsConfigId);
+      settingsKeys.disconnectSettings();
+      settingsKeys.disconnectBuilder();
+    });
   }
 }

@@ -51,7 +51,7 @@ export let Style = class {
 
     this.style_contents[name] = content;
     const [, etag] = fn.replace_contents(
-      content,
+      new TextEncoder().encode(content),
       null,
       false,
       Gio.FileCreateFlags.REPLACE_DESTINATION,
