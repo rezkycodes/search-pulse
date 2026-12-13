@@ -82,10 +82,6 @@ export default class Preferences extends ExtensionPreferences {
         link: 'https://github.com/rezkycodes/search-pulse',
       },
       {
-        name: 'open-buy-coffee',
-        link: 'https://buymeacoffee.com/rezkycodes',
-      },
-      {
         name: 'open-license',
         link: 'https://github.com/rezkycodes/search-pulse/blob/main/LICENSE',
       },
