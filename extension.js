@@ -1010,7 +1010,7 @@ export default class SearchLightExt extends Extension {
         },
         {
           func: () => {
-            popup._delegate.close(false);
+            popup._delegate.close({ animate: false });
           },
           delay: 250,
         },

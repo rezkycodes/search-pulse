@@ -4,6 +4,7 @@ import Shell from 'gi://Shell';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Clutter from 'gi://Clutter';
+import { createSnippet, snippetVfunc } from './shader_compat.js';
 
 const getTintShaderSource = (extensionDir) => {
   const SHADER_PATH = GLib.build_filenamev([
@@ -44,11 +45,18 @@ export const BlurEffect = GObject.registerClass(
     }
 
     preload(path) {
-      // set shader source
-      this._source = getTintShaderSource(path);
-      if (this._source) this.set_shader_source(this._source);
+      // GNOME 50 and older take the whole source here
+      if (this.set_shader_source) {
+        this._source = getTintShaderSource(path);
+        if (this._source) this.set_shader_source(this._source);
+      }
 
       this.update_enabled();
+    }
+
+    // GNOME 51 and newer take a snippet instead
+    [snippetVfunc]() {
+      return createSnippet(import.meta.url);
     }
 
     get red() {
